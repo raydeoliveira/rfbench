@@ -1,5 +1,7 @@
 # RFBench
 
+> **Product Hub & Live Demo:** [raymonddeoliveira.com/software#rfbench-example](https://www.raymonddeoliveira.com/software#rfbench-example) · **Apify Actor:** [apify.com/raydeoliveira/rfbench-mcp](https://apify.com/raydeoliveira/rfbench-mcp) · **Glama MCP:** [glama.ai/mcp/servers/raydeoliveira/rfbench](https://glama.ai/mcp/servers/raydeoliveira/rfbench) · **Official MCP Registry:** [io.github.raydeoliveira/rfbench](https://registry.modelcontextprotocol.io/v0.1/servers?search=raydeoliveira/rfbench) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA)
+
 RFBench calculates VSWR and return loss from RF impedance, analyzes Touchstone `.s1p` and `.s2p` sweeps, and models impedance-matching networks and link budgets.
 
 ## Quick Start
