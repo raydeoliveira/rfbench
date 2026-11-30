@@ -3,7 +3,7 @@
   "name": "io.github.raydeoliveira/rfbench",
   "title": "RFBench for RF impedance, Touchstone and matching",
   "description": "Free impedance, link-budget and Touchstone analysis. Metered matching and FCC Part 15 pre-checks.",
-  "version": "0.1.3-1",
+  "version": "0.2.0",
   "websiteUrl": "https://www.raymonddeoliveira.com/software#rfbench-example",
   "repository": {
     "url": "https://github.com/raydeoliveira/rfbench",
