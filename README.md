@@ -195,4 +195,6 @@ In a source checkout, inspect CLI flags and schemas with `--help` or `--describe
 
 ## License & Support
 
-Proprietary commercial software. Copyright (c) 2026 Raymond de Oliveira. All rights reserved. See `LICENSE` and `SECURITY.md`.
+Proprietary commercial software. Copyright (c) 2026 Raymond de Oliveira. All rights reserved. See `COMMERCIAL_LICENSE.md` and `SECURITY.md`.
+
+Documentation, packaging manifests, Dockerfiles, and skill files in this public distribution repository are licensed under the [MIT License](LICENSE). Compiled release binaries, private source code, and hosted Pro/API services remain proprietary under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
