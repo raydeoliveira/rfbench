@@ -207,4 +207,4 @@ In a source checkout, inspect CLI flags and schemas with `--help` or `--describe
 
 ## License & Support
 
-Proprietary commercial software. Copyright (c) 2026 Raymond de Oliveira. All rights reserved. See `LICENSE` and `SECURITY.md`.
+Proprietary commercial software. Copyright (c) 2026 Raymond de Oliveira. All rights reserved. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests and skill files. Security policy: `SECURITY.md`.
