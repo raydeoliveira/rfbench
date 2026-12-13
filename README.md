@@ -1,6 +1,8 @@
 # RFBench
 
-> **Product Hub:** [raymonddeoliveira.com/software#rfbench](https://www.raymonddeoliveira.com/software#rfbench) · [Apify Actor](https://apify.com/raydeoliveira/rfbench-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/rfbench) · **Registry:** [io.github.raydeoliveira/rfbench](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Frfbench/versions/latest) · **Claude Code:** `claude mcp add --transport http rfbench https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp`
+[![raydeoliveira/rfbench MCP server](https://glama.ai/mcp/servers/raydeoliveira/rfbench/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/rfbench)
+
+> **Product Hub & Live Demo:** [raymonddeoliveira.com/software#rfbench-example](https://www.raymonddeoliveira.com/software#rfbench-example) · [Apify Actor](https://apify.com/raydeoliveira/rfbench-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/rfbench) · **Registry:** [io.github.raydeoliveira/rfbench](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Frfbench/versions/latest) · **Claude Code:** `claude mcp add --transport http rfbench https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp` · **Skill:** `npx skills add raydeoliveira/rfbench`
 
 RFBench calculates VSWR and return loss from RF impedance, analyzes Touchstone `.s1p` and `.s2p` sweeps, and models impedance-matching networks and link budgets. Version `0.2.0`; changes are listed in `CHANGELOG.md`.
 
