@@ -1,28 +1,28 @@
 # RFBench
 
+RFBench calculates VSWR and return loss from a load impedance or a Touchstone `.s1p` or `.s2p` sweep in your browser or MCP client. It also models matching networks and link budgets.
+
 [![raydeoliveira/rfbench MCP server](https://glama.ai/mcp/servers/raydeoliveira/rfbench/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/rfbench)
-
-> **Product Hub & Live Demo:** [raymonddeoliveira.com/software#rfbench-example](https://www.raymonddeoliveira.com/software#rfbench-example) · [Apify Actor](https://apify.com/raydeoliveira/rfbench-mcp) · **Buy Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/rfbench) · **Registry:** [io.github.raydeoliveira/rfbench](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Frfbench/versions/latest) · **Claude Code:** `claude mcp add --transport http rfbench https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp` · **Skill:** `npx skills add raydeoliveira/rfbench`
-
-RFBench calculates VSWR and return loss from RF impedance, analyzes Touchstone `.s1p` and `.s2p` sweeps, and models impedance-matching networks and link budgets. Version `0.2.0`; changes are listed in `CHANGELOG.md`.
 
 ## Quick Start
 
-[Try RFBench on Apify](https://apify.com/raydeoliveira/rfbench-mcp). Run the prefilled 75 Ω load on a 50 Ω line at 100 MHz, then open the default dataset. The single row gives `data.vswr` of **1.5** and `data.return_loss_db` of **13.9794 dB**, rounded. This example uses zero paid Actor events.
+[Try the free VSWR calculator](https://www.raymonddeoliveira.com/software/rfbench) with a 25 + j50 Ω load on a 50 Ω line at 100 MHz. The load reflects **38.46% of the incident power**. Change the load to 50 + j0 Ω for a perfect match. The VSWR falls from 4.27 to 1.
 
-Calculate the standing-wave ratio of a 25 + j50 Ω load on a 50 Ω line at 100 MHz. This free hosted call needs only curl.
+[Try a Touchstone file](#find-the-21-vswr-band-in-a-touchstone-sweep) · [Connect an MCP client](#connect-an-mcp-client) · [Preview a matching network](#what-a-one-cent-matching-calculation-returns)
+
+This free curl request sends the first load to the hosted service. No account or API key is needed.
 
 ```bash
-curl -sS https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp \
+curl -q -fsS --max-time 15 https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"rf_smith_transform","arguments":{"z":{"re":25,"im":50},"freq_hz":100000000}}}'
 ```
 
-The response gives `vswr` of ~`4.27` and `return_loss_db` of ~`4.15` dB under `result.structuredContent`. To keep the example handy, star [RFBench on GitHub](https://github.com/raydeoliveira/rfbench).
+Under `result.structuredContent`, look for `vswr` of 4.27 and `return_loss_db` of 4.15 dB, rounded. Multiply `reflected_power_ratio` by 100 for the percentage.
 
 ### Find the 2:1 VSWR band in a Touchstone sweep
 
-Paste a one-port VNA sweep as `.s1p` text. This anonymous call uses three synthetic samples on a 50 Ω reference.
+[Download the synthetic one-port sweep](https://raw.githubusercontent.com/raydeoliveira/rfbench/main/examples/vswr-band.s1p) or run this free request with the same three samples. The hosted service receives the sweep text. Only send measurements you can share.
 
 ```bash
 curl -q -fsS --max-time 15 https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp \
@@ -30,7 +30,29 @@ curl -q -fsS --max-time 15 https://rfbench-mcp.raymond-deoliveira.workers.dev/mc
   --data-binary '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"rf_touchstone_analyze","arguments":{"touchstone_text":"# MHz S RI R 50\n900 0.5 0\n910 0 0\n920 0.5 0","vswr_threshold":2}}}'
 ```
 
-VSWR is 3 at 900 MHz, 1 at 910 MHz and 3 at 920 MHz. RFBench linearly interpolates these sampled VSWR values to estimate the 2:1 crossings. The band in `result.structuredContent.passbands` runs from 905 to 915 MHz (`bandwidth_hz` = `10000000`).
+VSWR is 3 at 900 MHz, 1 at 910 MHz and 3 at 920 MHz. RFBench linearly interpolates these samples to estimate the 2:1 crossings. The band in `result.structuredContent.passbands` runs from **905 to 915 MHz**. Change `vswr_threshold` to `1.5` and the band narrows to 907.5–912.5 MHz.
+
+<details>
+<summary>Read a local .s1p or .s2p file with Python 3 and curl</summary>
+
+Save the sample as `vswr-band.s1p`. Python quotes the line breaks for JSON. Replace the filename with a sweep you're authorized to send. Use Touchstone v1.x with up to 4,096 frequency points and 204,800 bytes.
+
+```bash
+request=$(python3 -c '
+import json, sys
+raw = sys.stdin.buffer.read(204801)
+if not 0 < len(raw) <= 204800:
+    sys.exit("Choose a nonempty file up to 204800 bytes.")
+params = {"name": "rf_touchstone_analyze", "arguments": {"touchstone_text": raw.decode("utf-8"), "vswr_threshold": 2}}
+print(json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": params}))
+' < "vswr-band.s1p") &&
+  printf '%s' "$request" | curl -q -fsS --max-time 15 https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp \
+    -H 'Content-Type: application/json' --data-binary @-
+```
+
+The service reads the inline text. Keep the option line that specifies units and format. If HTTP 413 appears, the encoded request exceeds 262,144 bytes. Export a smaller frequency range.
+
+</details>
 
 ### What a one-cent matching calculation returns
 
@@ -42,11 +64,41 @@ For a 15 − j30 Ω load at 915 MHz, RFBench selected a 10 nH shunt inductor acr
 | Worst VSWR over the four ±5% component corners | 1.1294 |
 | Insertion loss at the design frequency | 0.175 dB |
 
-These are circuit-model results for a synthetic load. To reproduce the calculation, call `rf_match_network` with these arguments. The hosted fee is $0.01 per matching calculation through x402, or the tool accepts a $29 perpetual Pro key.
+These are circuit-model results for a synthetic load. A hosted `rf_match_network` call costs `$0.01` via x402 or accepts a [$29 perpetual Pro key](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA). The calculation used these arguments.
 
 ```json
 {"z_load":{"re":15,"im":-30},"z_source":{"re":50,"im":0},"freq_hz":915000000,"topology":"l-network","series":"E24","component_q":50,"max_vswr":1.5}
 ```
+
+## Connect an MCP client
+
+Choose one setup. The free tools use Streamable HTTP without credentials.
+
+**Codex**
+
+```bash
+codex mcp add rfbench --url https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp
+```
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http rfbench https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp
+```
+
+**Clients with an HTTP `mcpServers` configuration** can merge the `rfbench` entry into their existing settings.
+
+```json
+{"mcpServers":{"rfbench":{"url":"https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp"}}}
+```
+
+> Use only rf_smith_transform to calculate VSWR and reflected power for a 25 + j50 Ω load on a 50 Ω line at 100 MHz.
+
+Expect **4.27 VSWR** and **38.46% reflected**. If you see HTTP 402, check the tool name. This example uses the free transform. A Pro key belongs in the client's secret settings for the `X-Polar-License-Key` header. Keep it out of prompts and shared JSON.
+
+To disconnect, run `codex mcp remove rfbench` or `claude mcp remove rfbench`, or remove the JSON entry. See the [agent reference](SKILL.md) for input formats.
+
+[Try RFBench on Apify](https://apify.com/raydeoliveira/rfbench-mcp) with its prefilled 75 Ω load on a 50 Ω line at 100 MHz. The default dataset gives `data.vswr` of **1.5** and `data.return_loss_db` of **13.9794 dB**, rounded. This sample uses zero paid Actor events.
 
 ## What It Does / What It Does Not Do
 
@@ -69,20 +121,17 @@ These are circuit-model results for a synthetic load. To reproduce the calculati
 
 ## Install & Uninstall
 
-Use the hosted endpoint with curl or an MCP client. The public GitHub repository contains documentation and MCP metadata. The local CLI, fixtures and tests require a separate source checkout.
+Version `0.2.0`. See [CHANGELOG.md](CHANGELOG.md). The [hosted tools](#connect-an-mcp-client) need no local RFBench installation. The public repository supplies a sample sweep and MCP metadata. The CLI, test fixtures and tests require a separate source checkout.
 
-The source checkout requires Node.js `>= 22.18.0` for native TypeScript type stripping (verified on `v25.9.0` only; `0` runtime and `0` dev npm dependencies, `289,212` bytes / `282.4 KiB` source across `32` TypeScript files and `6,125` lines in `src/`, `332 KB` on disk via `du -sk`, `908 KB` project total):
+The source checkout requires Node.js `>= 22.18.0` for native TypeScript type stripping. The 33 TypeScript files in `src/` total 311,552 bytes and require no npm dependencies.
 
 ```bash
-node --test tests/*.test.ts
-node --test e2e/*.test.ts
+node --test --test-concurrency=2 tests/*.test.ts e2e/*.test.ts
 ```
 
-Measured runs on `node v25.9.0` (macOS):
-- Unit & integration (`node --test tests/*.test.ts`): `143` tests across `36` suites in `20` test files (`143` pass, `0` fail, `0` skipped).
-- End-to-end (`node --test e2e/*.test.ts`): `135` tests across `11` test files (`135` pass, `0` fail, `0` skipped).
-- Total: `278` tests (`278` pass, `0` fail).
-- Representative CLI latency (median of 5 runs after one warm-up on `node v25.9.0`, repeated 3 times on a 16-core machine whose load average was 76 to 84 from other jobs): `217` to `221 ms` (`smith --z 25+j50 --freq-hz 100e6 --json`), `191` to `235 ms` (`s-param --touchstone fixtures/antenna_915mhz.s1p --json`).
+On Apple Silicon macOS with Node.js `v25.9.0`, all 290 tests passed, including 135 end-to-end tests. The HTTP tests need permission to listen on `127.0.0.1`.
+
+Earlier CLI measurements on a 16-core Mac with a load average of 76 to 84 gave medians of `217` to `221 ms` for `smith --z 25+j50 --freq-hz 100e6 --json` and `191` to `235 ms` for `s-param --touchstone fixtures/antenna_915mhz.s1p --json` (Node.js `v25.9.0`, three sets of five runs after warm-up).
 
 Hosted & container deployment:
 - **Live Cloudflare Worker**: Deployed at `https://rfbench-mcp.raymond-deoliveira.workers.dev` (MCP endpoint `POST /mcp`, agent summary `GET`/`HEAD /llms.txt`, discovery card `GET`/`HEAD /.well-known/mcp/server-card.json`, health `GET`/`HEAD /health`, telemetry in `METER_KV`).
@@ -91,7 +140,7 @@ Hosted & container deployment:
 - **Polar Pro License (`$29` perpetual)**: https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA
 - **Apify Actor / Standby**: One `node:22-alpine` image serves batch Actor runs and HTTP Standby (`FROM node:22-alpine`, no `npm install`, non-root `USER node`, Node `>= 22.18` for native type stripping). It measured `234 MB` before 0.2.0 and was not rebuilt for this release.
 
-To uninstall locally, remove the directory (`rm -rf rfbench`).
+To uninstall a local source checkout, remove its directory after saving any measurements you want to keep.
 
 ## CLI and MCP examples
 
@@ -120,6 +169,14 @@ node src/adapters/cli.ts fcc --input fixtures/fcc_conducted_class_b.json --json
 node src/adapters/cli.ts fcc --input fixtures/fcc_ism_comb_2440mhz.json --json
 ```
 
+The local antenna example has a 2:1 VSWR band from 907.5 to 922.5 MHz. Remove `--json` to see the band in the terminal. The first sample with the largest reflection is at 900 MHz. Its `data.worst_s11` object contains the inputs for a matching calculation.
+
+```json
+{"freq_hz":900000000,"z_source":{"re":50,"im":0},"z_load":{"re":150,"im":0}}
+```
+
+RFBench checks every sample, even when the returned points skip frequencies. It uses the file’s reference impedance for `z_source` and applies any requested delay correction to S11 before calculating `z_load`. For two-port sweeps, port 2 is assumed to be terminated in the reference impedance. Skip matching if `z_load` is `null`, as it is at DC, for total reflection or for active loads.
+
 The ISM fixture (26 dBm conducted into a 9 dBi antenna at 2440 MHz) prints `pass: true`: the §15.247 limit is 27 dBm, so `ism_comb.power_margin_db` is `1`. `ism_comb.restricted_collisions` lists the 8 of 19 harmonics that fall in §15.205 restricted bands (the 2nd, 3rd, 5th and 8th harmonics of the fundamental and the 1st, 2nd, 8th and 9th of the 125 MHz clock), each with the §15.209 limit to measure it against. They are reported, not folded into `pass`.
 
 ### 2. HTTP `402` Streamable HTTP MCP Server
@@ -133,25 +190,7 @@ API_KEYS_CSV="demo-key" node src/adapters/cli.ts serve --port 0
 
 Unauthenticated metered `POST /mcp` calls fail closed with HTTP `402` plus Base64 `PAYMENT-REQUIRED` and `WWW-Authenticate` headers (linking to live Polar checkout `https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA` and x402 v2 requirements); authenticated calls (`Authorization: Bearer demo-key`, `X-Polar-License-Key`, or x402 v2 `PAYMENT-SIGNATURE`) return HTTP `200` with JSON-RPC `result.structuredContent`.
 
-From your project directory, run `npx skills add raydeoliveira/rfbench` to install the [agent reference](SKILL.md) for RF impedance and Touchstone sweeps.
-
-Connect Claude Code (free tier out of the box, or pass `-H "X-Polar-License-Key: ..."`):
-
-```bash
-claude mcp add --transport http rfbench https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp
-```
-
-For a client that accepts `mcpServers` JSON, configure the free hosted tools with the server URL.
-
-```json
-{
-  "mcpServers": {
-    "rfbench": {
-      "url": "https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp"
-    }
-  }
-}
-```
+For the hosted server, see [Connect an MCP client](#connect-an-mcp-client).
 
 ### 3. Apify Actor & Standby MCP (source checkout)
 
