@@ -68,7 +68,7 @@ For a 15 − j30 Ω load at 915 MHz, RFBench selected a 10 nH shunt inductor acr
 | Worst VSWR over the four ±5% component corners | 1.1294 |
 | Insertion loss at the design frequency | 0.175 dB |
 
-These are circuit-model results for a synthetic load. A hosted `rf_match_network` call costs `$0.01` via x402 or accepts a [$29 perpetual Pro key](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA). The calculation used these arguments.
+These are circuit-model results for a synthetic load. A hosted `rf_match_network` call costs `$0.01` via x402 or accepts a [$29 perpetual Pro key](https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA?utm_source=github&utm_medium=listing&utm_campaign=rfbench&utm_content=readme&utm_term=en). The calculation used these arguments.
 
 ```json
 {"z_load":{"re":15,"im":-30},"z_source":{"re":50,"im":0},"freq_hz":915000000,"topology":"l-network","series":"E24","component_q":50,"max_vswr":1.5}
@@ -141,7 +141,7 @@ Hosted & container deployment:
 - **Live Cloudflare Worker**: Deployed at `https://rfbench-mcp.raymond-deoliveira.workers.dev` (MCP endpoint `POST /mcp`, agent summary `GET`/`HEAD /llms.txt`, discovery card `GET`/`HEAD /.well-known/mcp/server-card.json`, health `GET`/`HEAD /health`, telemetry in `METER_KV`).
 - [Official MCP Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Frfbench/versions/latest)
 - **Glama Connector**: https://glama.ai/mcp/connectors/io.github.raydeoliveira/rfbench
-- **Polar Pro License (`$29` perpetual)**: https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA
+- **Polar Pro License (`$29` perpetual)**: https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA?utm_source=github&utm_medium=listing&utm_campaign=rfbench&utm_content=readme&utm_term=en
 - **Apify Actor / Standby**: One `node:22-alpine` image serves batch Actor runs and HTTP Standby (`FROM node:22-alpine`, no `npm install`, non-root `USER node`, Node `>= 22.18` for native type stripping). It measured `234 MB` before 0.2.0 and was not rebuilt for this release.
 
 To uninstall a local source checkout, remove its directory after saving any measurements you want to keep.
@@ -192,7 +192,7 @@ node src/adapters/cli.ts serve --dry-run --json
 API_KEYS_CSV="demo-key" node src/adapters/cli.ts serve --port 0
 ```
 
-Unauthenticated metered `POST /mcp` calls fail closed with HTTP `402` plus Base64 `PAYMENT-REQUIRED` and `WWW-Authenticate` headers (linking to live Polar checkout `https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA` and x402 v2 requirements); authenticated calls (`Authorization: Bearer demo-key`, `X-Polar-License-Key`, or x402 v2 `PAYMENT-SIGNATURE`) return HTTP `200` with JSON-RPC `result.structuredContent`.
+Unauthenticated metered `POST /mcp` calls fail closed with HTTP `402` plus Base64 `PAYMENT-REQUIRED` and `WWW-Authenticate` headers (linking to live Polar checkout `https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA?utm_source=github&utm_medium=listing&utm_campaign=rfbench&utm_content=readme&utm_term=en` and x402 v2 requirements); authenticated calls (`Authorization: Bearer demo-key`, `X-Polar-License-Key`, or x402 v2 `PAYMENT-SIGNATURE`) return HTTP `200` with JSON-RPC `result.structuredContent`.
 
 For the hosted server, see [Connect an MCP client](#connect-an-mcp-client).
 

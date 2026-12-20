@@ -53,7 +53,7 @@ The source checkout includes reference inputs in `fixtures/` (`antenna_915mhz.s1
 
 - **Hosted endpoint**: `https://rfbench-mcp.raymond-deoliveira.workers.dev/mcp`
 - **Glama Connector**: `https://glama.ai/mcp/connectors/io.github.raydeoliveira/rfbench`
-- **Polar Checkout (`$29` Pro key)**: `https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA`
+- **Polar Checkout (`$29` Pro key)**: `https://buy.polar.sh/polar_cl_mOqAzUHFS8WLUnO5GA1QR7C7933zfjDqIA4h44MLSGA?utm_source=github&utm_medium=listing&utm_campaign=rfbench&utm_content=skill&utm_term=en`
 - `GET`/`HEAD /health` — Service status, version, protocol version, tool count (`6`).
 - `GET`/`HEAD /llms.txt` — Plain-text agent quickstart with free/metered tools, `claude mcp add`, and payment headers.
 - `GET`/`HEAD /.well-known/mcp/server-card.json` (and `GET`/`HEAD /`) — Tool catalog, `pricing`, `quickStart`, auth methods, and `polarCheckoutUrl`.
