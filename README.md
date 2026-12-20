@@ -58,6 +58,8 @@ The service reads the inline text. Keep the option line that specifies units and
 
 ### What a one-cent matching calculation returns
 
+[Open the 915 MHz matching example](https://www.raymonddeoliveira.com/software#example=rf-e24-match) to check the load and component series before running the calculation. **Copy example link** shares the built-in values and leaves out your edits.
+
 For a 15 − j30 Ω load at 915 MHz, RFBench selected a 10 nH shunt inductor across the load followed by a 6.2 nH series inductor toward the 50 Ω source. Both values are in the E24 series.
 
 | Calculated result | Value |
