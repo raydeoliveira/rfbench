@@ -14,8 +14,16 @@
     {
       "name": "rf_smith_transform",
       "description": "Free tier: Single-frequency Smith-chart conversions (Z, Y, Gamma, return loss dB, VSWR) and series/parallel RLC equivalents. Use instead of rf_txline when there is no transmission line section; pass complex z next into metered rf_match_network. Supply one of z, y, gamma, gamma_polar, or vswr_phase. Example: {\"z\":{\"re\":25,\"im\":50},\"z0\":50,\"freq_hz\":100000000}.",
+      "annotations": {
+        "title": "Smith-Chart Transform",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
       "inputSchema": {
         "type": "object",
+        "minProperties": 1,
         "additionalProperties": false,
         "properties": {
           "z": {
@@ -205,18 +213,18 @@
             "freq_hz": 100000000
           }
         ]
-      },
-      "annotations": {
-        "title": "Smith-Chart Transform",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
       "name": "rf_link_budget",
       "description": "Free tier: Far-field Friis free-space path loss, EIRP/ERP, 290K kTB thermal noise floor, received power, SNR, fade margin, first Fresnel radius, and max range. Use instead of rf_smith_transform/rf_txline when sizing wireless over-the-air range rather than circuit impedance. Supply tx_gain_dbi OR tx_gain_dbd. Example: {\"freq_hz\":915000000,\"distance_m\":1000,\"tx_power_dbm\":20,\"tx_gain_dbi\":2.15,\"rx_gain_dbi\":2.15,\"bandwidth_hz\":125000}.",
+      "annotations": {
+        "title": "RF Link Budget",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -329,18 +337,18 @@
             "bandwidth_hz": 125000
           }
         ]
-      },
-      "annotations": {
-        "title": "RF Link Budget",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
       "name": "rf_match_network",
       "description": "Metered ($0.01): Synthesizes passive L, Pi, or T conjugate impedance matching networks (returns ideal + E12/E24/E48/E96 snapped L/C values, insertion loss with finite_Q, and worst-case tolerance corner VSWR). Use after rf_smith_transform or rf_touchstone_analyze once Z_load at freq_hz is known; use topology='auto' (L) or pi-network/t-network with q_target > Q_min. Example: {\"z_load\":{\"re\":25,\"im\":-15},\"freq_hz\":915000000,\"series\":\"E24\",\"topology\":\"auto\"}.",
+      "annotations": {
+        "title": "Impedance Matching Network",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -476,18 +484,18 @@
             "topology": "auto"
           }
         ]
-      },
-      "annotations": {
-        "title": "Impedance Matching Network",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
       "name": "rf_txline",
       "description": "Free tier: Propagates Z_load down a lossless or lossy transmission line returning Z_in, Y_in, Gamma_in, VSWR_in, mismatch/line loss, and quarter-wave Z0. Use instead of rf_smith_transform when shifting along coax or PCB trace by length_m or electrical_deg; feed Z_in next into metered rf_match_network. Example: {\"z_load\":{\"re\":75,\"im\":25},\"z0\":50,\"freq_hz\":915000000,\"electrical_deg\":45}.",
+      "annotations": {
+        "title": "Transmission-Line Transform",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -587,18 +595,18 @@
             "electrical_deg": 45
           }
         ]
-      },
-      "annotations": {
-        "title": "Transmission-Line Transform",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
       "name": "rf_touchstone_analyze",
-      "description": "Free tier: Parses IEEE Touchstone v1.x .s1p/.s2p VNA sweeps (DC points, repeated '#' option lines, noise blocks), returning min VSWR, passbands, Rollett K stability, and worst-S11 Z_load for metered rf_match_network. Use instead of rf_smith_transform when starting from a multi-frequency VNA file. Example: {\"touchstone_text\":\"# MHz S RI R 50\\n915 0 0\"}.",
+      "description": "Analyze a Touchstone v1.x .s1p or .s2p sweep for free. Get minimum VSWR, passbands and two-port Rollett K. The first sample with the largest |S11| gives worst_s11. Its freq_hz, z_source and delay-corrected z_load can feed the paid rf_match_network tool when z_load is non-null. DC, total reflection and active loads return a null z_load. Example: {\"touchstone_text\":\"# MHz S RI R 50\\n915 0 0\"}.",
+      "annotations": {
+        "title": "Touchstone S-Parameter Analysis",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -643,18 +651,18 @@
             "touchstone_text": "# MHz S RI R 50\n915 0 0"
           }
         ]
-      },
-      "annotations": {
-        "title": "Touchstone S-Parameter Analysis",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     },
     {
       "name": "rf_fcc_compliance",
       "description": "Metered ($0.02): Evaluates 47 CFR Part 15 limits returning pass/fail verdict, margins dB, and top offenders. Use 'radiated' (standard+points) or 'conducted' (standard+points) for chamber/LISN scans, or 'ism-comb' (band+fundamental_hz) for 915/2450/5800 MHz harmonic/clock pre-compliance. Example: {\"mode\":\"ism-comb\",\"band\":\"902-928\",\"fundamental_hz\":915000000,\"conducted_power_dbm\":20,\"antenna_gain_dbi\":2.15}.",
+      "annotations": {
+        "title": "FCC Part 15 Compliance Check",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -844,13 +852,6 @@
             "antenna_gain_dbi": 2.15
           }
         ]
-      },
-      "annotations": {
-        "title": "FCC Part 15 Compliance Check",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     }
   ]
