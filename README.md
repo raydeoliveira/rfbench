@@ -2,6 +2,8 @@
 
 RFBench calculates VSWR and return loss from a load impedance or a Touchstone `.s1p` or `.s2p` sweep in your browser or MCP client. It also models matching networks and link budgets.
 
+[简体中文](docs/start.md#zh-cn) · [Español](docs/start.md#es) · [Português (Brasil)](docs/start.md#pt-br) · [Français](docs/start.md#fr) · [العربية](docs/start.md#ar)
+
 [![raydeoliveira/rfbench MCP server](https://glama.ai/mcp/servers/raydeoliveira/rfbench/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/rfbench)
 
 ## Quick Start
